@@ -1,0 +1,22 @@
+---
+import Shell from '../../Shell.astro';
+import {posts} from '../../posts.js';
+export function getStaticPaths(){
+ return posts.map((p,i)=>({params:{path:'posts/'+p.slug},props:{i}}));
+}
+const {i}=Astro.props;
+const p=posts[i],older=posts[i+1],newer=posts[i-1];
+const Content=p.mod.Content;
+---
+<Shell title={p.title}>
+<article>
+<small>{p.date.replaceAll('-','.')} · {p.categories.join(' · ')}</small>
+<h1>{p.title}</h1>
+<small class="meta">{p.tags.map(t=><a href={'/archive/?q='+encodeURIComponent(t)}>#{t}</a>)}</small>
+<Content/>
+<div class="turn">
+<a href={older?.url || '/'}>← {older?.title || '首页'}</a>
+<a href={newer?.url || '/archive/'}>{newer?.title || '文章归档'} →</a>
+</div>
+</article>
+</Shell>
