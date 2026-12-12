@@ -18,11 +18,11 @@ const nearby=occupied.filter(n=>n!==i).map(n=>[x+10+(n%7-i%7)*20,y+10+(Math.floo
 <aside class="visor" aria-label="文章位置">
 <div class="hud-top">
 {[0,1].map(n=><svg class:list={['brow',{flip:n}]} viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 48V20H36M43 20H295L311 5H450V15M461 23V5H473L486 16H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"/>
+<path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"/>
 </svg>)}
 <div class="data"><span>INFORMATION</span><strong class="loc-id">{label}</strong></div>
 <div class="readout" id="rail" role="progressbar" aria-label="文章阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-<span>[ READING ]</span><div><span class="ratio">0%</span><div class="energy"><i/></div></div></div>
+<span>READING</span><div class="energy"><i/></div></div>
 </div>
 {[0,1].map(n=><div class:list={['edge',{flip:n}]} aria-hidden="true">
 <svg viewBox="0 0 22 100" preserveAspectRatio="none"><path d="M3 0V65L11 73V100" fill="none" stroke="currentColor" stroke-width="6"/></svg>
@@ -89,7 +89,6 @@ if(atlas){
 const rail=document.getElementById('rail');
 const article=document.querySelector('article');
 if(rail&&article){
- const text=document.querySelector('.ratio')!;
  const visor=document.querySelector<HTMLElement>('.visor')!;
  let pending=false;
  function update(){
@@ -98,10 +97,8 @@ if(rail&&article){
   const total=Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+end-innerHeight+24);
   const ratio=total<=0?1:Math.max(0,Math.min(1,scrollY/total));
   const pct=ratio===1?100:Math.floor(ratio*100);
-  text.textContent=pct+'%';
   rail!.setAttribute('aria-valuenow',String(pct));
-  visor.style.setProperty('--pct',pct+'%');
-  visor.style.setProperty('--position',(ratio*100)+'%');
+  visor.style.setProperty('--pct',(ratio*100)+'%');
  }
  function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
  new ResizeObserver(schedule).observe(article);
