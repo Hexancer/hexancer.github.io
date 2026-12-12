@@ -1,0 +1,25 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title | escape }} · Hexancer</title>
+<link rel="stylesheet" href="/comic.css">
+<link rel="alternate" type="application/atom+xml" href="/feed.xml">
+<main class="read" id="top">
+<header><a href="/">★ HEXANCER</a><a href="/">首页</a><a href="/archive/">归档</a><a href="/feed.xml">订阅</a></header>
+<article>
+{% if page.date %}<small>{{ page.date | date: "%Y.%m.%d" }} · {{ page.categories | join: " · " | escape }}</small>{% endif %}
+<h1>{{ page.title | escape }}</h1>
+{% if page.tags %}<small class="meta">{% for tag in page.tags %}<a href="/archive/?q={{ tag | url_encode }}">#{{ tag | escape }}</a>{% endfor %}</small>{% endif %}
+{{ content }}
+<div class="turn">
+{% if page.previous %}<a href="{{ page.previous.url }}">← {{ page.previous.title | escape }}</a>{% else %}<a href="/">← 首页</a>{% endif %}
+{% if page.next %}<a href="{{ page.next.url }}">{{ page.next.title | escape }} →</a>{% else %}<a href="/archive/">文章归档 →</a>{% endif %}
+</div>
+</article>
+<footer>HEXANCER COMICS　★　未完待续…<a href="#top">回到顶部 ↑</a></footer>
+</main>
+</html>
