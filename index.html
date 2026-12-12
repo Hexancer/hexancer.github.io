@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人主页</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 6%;max-width:1100px;background:#faf9f4;color:#192d2b;font:16px/1.8 system-ui,sans-serif}
+header,footer,section,a{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer{padding:25px 0;font:600 14px monospace}
+header{border-bottom:1px solid #ccd4cc}
+a{color:inherit;text-decoration:none}
+a:hover{color:#007561;text-decoration:underline}
+section{padding:9% 0}
+h1{font-size:clamp(36px,5vw,66px);line-height:1.2;letter-spacing:-.04em;margin:20px 0;overflow-wrap:anywhere}
+p{color:#50645f;max-width:28em}
+small{font:600 13px monospace;color:#08745e;letter-spacing:.12em}
+svg{width:36%;flex:none}
+h2{font-size:18px}
+nav a{padding:23px 0;border-top:1px solid #ccd4cc}
+nav span{flex:1}
+nav b{display:block;font-size:21px}
+nav em{font-style:normal;color:#50645f}
+footer{margin-top:55px;color:#50645f}
+@media(max-width:650px){section{flex-direction:column-reverse;align-items:start}svg{width:55%;align-self:center}nav em{font-size:14px}}
+</style>
+<header><strong>●　个人主页</strong><a data-path="">GitHub ↗</a></header>
+<main>
+<section>
+<div>
+<small>HELLO, WORLD</small>
+<h1>你好，我是<span id="name"></span>。</h1>
+<!-- 在下面一行修改自我介绍 -->
+<p>欢迎来我的个人主页。这里收录了我写的代码、参与的项目，还有一些值得收藏的开源作品。</p>
+</div>
+<svg viewBox="0 0 320 260" aria-hidden="true">
+<defs><clipPath id="arch"><path d="M20 245V150a140 140 0 0 1 280 0v95Z"/></clipPath></defs>
+<g clip-path="url(#arch)">
+<path fill="#dcebe4" d="M0 0h320v260H0z"/>
+<circle cx="195" cy="92" r="43" fill="#ff915b"/>
+<path fill="#91bcb0" d="M0 175L105 87l96 85 64-47 55 50v90H0"/>
+<path fill="#468e80" d="M0 129Q140 217 320 145v110H0"/>
+<path fill="#104d46" d="M0 247Q147 161 320 198v62H0"/>
+<path fill="none" stroke="#faf9f4" stroke-width="3" d="M54 232q90-38 172-31M132 224q60-15 144-8M211 233h68"/>
+<path fill="none" stroke="#192d2b" stroke-width="2" d="M90 61l9 5 9-5m5-13 7 4 7-4"/>
+</g></svg>
+</section>
+<h2>在 GitHub 上探索</h2>
+<nav>
+<a data-path="?tab=repositories"><small>01</small><span><b>我的项目</b><em>浏览公开的代码仓库</em></span>↗</a>
+<a data-path="?tab=stars"><small>02</small><span><b>我的收藏</b><em>看看我标过星的开源项目</em></span>↗</a>
+</nav>
+</main>
+<footer>GitHub Pages <a href="#">回到顶部 ↑</a></footer>
+<script>
+// 发布到 用户名.github.io 后自动识别用户名。想显示昵称，可把下一行的空引号改成 "你的昵称"。
+const nickname = "";
+const account = location.hostname.match(/^([\w-]+)\.github\.io$/i)?.[1];
+const displayName = nickname || account || "你的名字";
+document.getElementById("name").textContent = displayName;
+document.title = displayName + " · 个人主页";
+document.querySelectorAll("[data-path]").forEach(link => {
+  link.href = account ? "https://github.com/" + account + link.dataset.path : "https://github.com/" + (link.dataset.path.includes("stars") ? "stars" : link.dataset.path ? "dashboard/repositories" : "");
+});
+</script>
+</html>
