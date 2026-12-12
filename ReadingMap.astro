@@ -1,0 +1,109 @@
+---
+import {posts} from './posts.js';
+const current=posts.find(p=>p.url===Astro.url.pathname);
+const selected=current||posts[0];
+const months=[...new Set(posts.map(p=>p.date.slice(0,7)))];
+const index=months.indexOf(selected?.date.slice(0,7));
+const cell=d=>Number(d.slice(-2))-1;
+const coord=i=>'ABCDEFG'[i%7]+(Math.floor(i/7)+1);
+const groups=months.map(month=>posts.filter(p=>p.date.startsWith(month)));
+const occupied=groups[index]?.map(p=>cell(p.date))||[];
+const grid=Array.from({length:35},(_,i)=>i);
+const i=selected?cell(selected.date):0;
+const x=((i%7)+2)%4*20, y=Math.floor(i/7)%4*20;
+const label=selected?months[index].replace('-','.')+' / '+coord(i):'';
+const nearby=occupied.filter(n=>n!==i).map(n=>[x+10+(n%7-i%7)*20,y+10+(Math.floor(n/7)-Math.floor(i/7))*20]).filter(([a,b])=>a>=0&&a<100&&b>=0&&b<100);
+---
+{current && <>
+<aside class="visor" aria-label="文章位置">
+<div class="hud-top">
+{[0,1].map(n=><svg class:list={['brow',{flip:n}]} viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 48V20H36M43 20H295L311 5H450V15M461 23V5H473L486 16H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"/>
+</svg>)}
+<div class="data"><span>INFORMATION</span><strong class="loc-id">{label}</strong></div>
+<div class="readout" id="rail" role="progressbar" aria-label="文章阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<span>[ READING ]</span><div><span class="ratio">0%</span><div class="energy"><i/></div></div></div>
+</div>
+{[0,1].map(n=><div class:list={['edge',{flip:n}]} aria-hidden="true">
+<svg viewBox="0 0 22 100" preserveAspectRatio="none"><path d="M3 0V65L11 73V100" fill="none" stroke="currentColor" stroke-width="6"/></svg>
+<div class="track"><i/></div>
+<svg viewBox="0 0 62 68" preserveAspectRatio="none"><path d="M11 0V48L3 56V68M11 6L56 51V68" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+</div>)}
+<button type="button" id="open-map" aria-label={'打开文章地图 '+label} aria-haspopup="dialog" title={'文章地图 · '+label}>
+<svg viewBox="0 0 100 100" aria-hidden="true" shape-rendering="crispEdges">
+<defs><pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="var(--void)" stroke="var(--frame)" stroke-width="4"/></pattern></defs>
+<rect width="100" height="100" fill="url(#tiles)" stroke="var(--frame)" stroke-width="3"/>
+{nearby.map(([a,b])=><rect x={a-8} y={b-8} width="16" height="16" fill="var(--frame)"/>)}
+<g transform={'translate('+x+' '+y+')'}>
+<path d={x<60?'M40 20H60V40H40':'M0 20H-20V40H0'} fill="var(--background)" stroke="currentColor" stroke-width="2"/>
+<rect width="40" height="40" fill="var(--background)" stroke="currentColor" stroke-width="3"/>
+<svg x="2" y="2" width="36" height="36" viewBox="0 0 36 36"><rect class="flood" width="36" height="36" fill="currentColor"/></svg>
+<path d="M0 25V36 M40 24V35" stroke="var(--frame)" stroke-width="4"/>
+<rect x="17" y="17" width="6" height="6" fill="var(--marker)"/>
+</g></svg>
+</button>
+</aside>
+<dialog id="atlas" aria-labelledby="atlas-title">
+<form method="dialog"><button aria-label="关闭地图">✕</button></form>
+<h2 id="atlas-title">文章地图</h2>
+<select aria-label="选择月份">{months.map((month,i)=><option selected={i===index} value={i}>{month.replace('-',' 年 ')} 月</option>)}</select>
+{groups.map((group,k)=><section hidden={k!==index}>
+<div class="map-grid">
+{grid.map(i=>{
+ const entries=group.filter(p=>cell(p.date)===i);
+ const here=entries.includes(current);
+ return entries.length ? <button data-cell={i} class:list={{here}} aria-label={coord(i)+' '+entries.map(p=>p.title).join('、')} title={entries.map(p=>p.title).join('、')}>{coord(i)}</button>:<span aria-hidden="true"/>;
+})}
+</div>
+<p>每格对应一天，点亮的格子有文章。</p>
+<ul>{group.map(p=><li data-entry={cell(p.date)}><a href={p.url} aria-current={p===current?'page':undefined}><b>{coord(cell(p.date))}</b><span>{p.title}</span></a></li>)}</ul>
+</section>)}
+</dialog>
+</>}
+<script>
+const atlas=document.querySelector<HTMLDialogElement>('#atlas');
+if(atlas){
+ const months=atlas.querySelector('select')!;
+ const groups=atlas.querySelectorAll('section');
+ function showMonth(){
+  groups.forEach((section,n)=>{
+   section.hidden=n!==months.selectedIndex;
+   section.querySelectorAll('li').forEach(li=>li.hidden=false);
+   section.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  });
+ }
+ document.querySelector('#open-map')!.addEventListener('click',()=>{showMonth();atlas.showModal()});
+ months.onchange=showMonth;
+ atlas.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(btn=>{
+  btn.onclick=()=>{
+   const active=btn.getAttribute('aria-pressed')!=='true';
+   showMonth();
+   btn.setAttribute('aria-pressed',String(active));
+   const list=btn.closest('section')!.querySelectorAll('li');
+   list.forEach(li=>li.hidden=active&&li.dataset.entry!==btn.dataset.cell);
+   if(active)btn.closest('section')!.querySelector<HTMLAnchorElement>('li:not([hidden]) a')?.focus();
+  };
+ });
+}
+const rail=document.getElementById('rail');
+const article=document.querySelector('article');
+if(rail&&article){
+ const text=document.querySelector('.ratio')!;
+ const visor=document.querySelector<HTMLElement>('.visor')!;
+ let pending=false;
+ function update(){
+  pending=false;
+  const end=article!.querySelector('.turn')?.getBoundingClientRect().top??article!.getBoundingClientRect().bottom;
+  const total=Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+end-innerHeight+24);
+  const ratio=total<=0?1:Math.max(0,Math.min(1,scrollY/total));
+  const pct=ratio===1?100:Math.floor(ratio*100);
+  text.textContent=pct+'%';
+  rail!.setAttribute('aria-valuenow',String(pct));
+  visor.style.setProperty('--pct',pct+'%');
+ }
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
+ new ResizeObserver(schedule).observe(article);
+ addEventListener('scroll',schedule,{passive:true});
+ addEventListener('resize',schedule);addEventListener('pageshow',schedule);update();
+}
+</script>

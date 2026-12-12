@@ -26,3 +26,7 @@ tags: [随笔, 技术]
 ## 主题
 
 基于 [AstroPaper](https://github.com/satnaing/astro-paper/tree/217c4e3) 7.2.1 的中文适配版，保留现有 Markdown 路由、搜索、订阅和日期格式。授权见 AstroPaper-LICENSE.txt。当前布局是 Paper.astro，样式是 paper.css。替换 portrait.png 即可更换头像，首页用 Bayer 矩阵进行四色阶抖动。文章加上 `featured: true` 可列为精选。
+
+## 文章地图
+
+ReadingMap.astro 按文件名日期将每月分为 7 列、5 行，A1 为 1 日，E2 为 12 日。同一天的文章共享格子，点格子后再选标题。修改文件名日期会改变位置。右上角的局部地图、顶部读数与右侧刻度同步显示阅读进度。
