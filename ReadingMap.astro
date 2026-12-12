@@ -1,233 +1,43 @@
 ---
-import {posts} from './posts.js';
-const current=posts.find(p=>p.url===Astro.url.pathname);
-const selected=current||posts[0];
-const months=[...new Set(posts.map(p=>p.date.slice(0,7)))];
-const index=months.indexOf(selected?.date.slice(0,7));
-const cell=d=>Number(d.slice(-2))-1;
-const coord=i=>'ABCDEFG'[i%7]+(Math.floor(i/7)+1);
-const groups=months.map(month=>posts.filter(p=>p.date.startsWith(month)));
-const occupied=groups[index]?.map(p=>cell(p.date))||[];
-const grid=Array.from({length:35},(_,i)=>i);
-const i=selected?cell(selected.date):0;
-const x=((i%7)+2)%4*20, y=Math.floor(i/7)%4*20;
-const label=selected?months[index].replace('-','.')+' / '+coord(i):'';
-const nearby=occupied.filter(n=>n!==i).map(n=>[x+10+(n%7-i%7)*20,y+10+(Math.floor(n/7)-Math.floor(i/7))*20]).filter(([a,b])=>a>=0&&a<100&&b>=0&&b<100);
+import {posts,atlas} from './posts.js';
+const {section}=Astro.props;
+const index=posts.findIndex(p=>p.url===Astro.url.pathname);
+const post=posts[index];
 ---
-{current && <>
-<aside class="visor" aria-label="文章位置">
-<div class="hud-top">
-{[0,1].map(n=><svg class:list={['brow',{flip:n}]} viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"/>
-</svg>)}
-<div class="data"><span>INFORMATION</span><strong class="loc-id">{label}</strong></div>
-<div class="readout" id="rail" role="progressbar" aria-label="文章阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-<span>READING</span><div class="energy"><i/></div></div>
+<aside class="visor" aria-label="站点导航和阅读工具"><div class="hud-top"><svg class="brow" viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"></path></svg><svg class="brow flip" viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"></path></svg><div id="rail" hidden></div><a class="zone" href={post ? '/archive/?topic='+encodeURIComponent(post.topic) : undefined} aria-label={post ? '查看'+post.topic+'文章' : section}><span class="name">{section}</span><span class="action">同主题<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 6H10M6 2l4 4-4 4"/></svg></span></a></div><div class="edge" aria-hidden="true"><svg viewBox="0 0 22 100" preserveAspectRatio="none"><path d="M3 0V65L11 73V100" fill="none" stroke="currentColor" stroke-width="6"></path></svg><div class="track"><i></i></div><svg viewBox="0 0 62 68" preserveAspectRatio="none"><path d="M11 0V48L3 56V68M11 6L56 51V68" fill="none" stroke="currentColor" stroke-width="5"></path></svg></div><div class="edge flip" aria-hidden="true"><svg viewBox="0 0 22 100" preserveAspectRatio="none"><path d="M3 0V65L11 73V100" fill="none" stroke="currentColor" stroke-width="6"></path></svg><div class="track"><i></i></div><svg viewBox="0 0 62 68" preserveAspectRatio="none"><path d="M11 0V48L3 56V68M11 6L56 51V68" fill="none" stroke="currentColor" stroke-width="5"></path></svg></div><button type="button" id="open-map" aria-label="打开笔记地图" aria-haspopup="dialog" title="笔记地图"><span class="note-grid" aria-hidden="true"></span></button><div id="chapter-scale" role="navigation" aria-label="章节导航" hidden><button type="button" id="chapter-trigger" aria-label="章节目录" aria-controls="chapter-links" aria-expanded="false"></button><div id="chapter-links" hidden></div></div>
+<div class="corner">
+<a href="/" class="data" aria-label="Hexancer 首页" title="首页"><span>HEXANCER</span></a>
+<nav id="primary-tools" class="hud-nav hud-icons" aria-label="主导航"><a href="/tags/" aria-label="标签" title="标签"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 11z M8 7a1 1 0 1 0 .01 0"></path></svg></a><a href="/archive/" title="搜索全部文章" aria-label="搜索文章"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path><path d="M21 21l-6 -6"></path></svg></a><button id="theme" title="切换明暗主题" aria-label="切换明暗主题"><span class="moon"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-moon"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"></path></svg></span><span class="sun"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sun-high"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M14.828 14.828a4 4 0 1 0 -5.656 -5.656a4 4 0 0 0 5.656 5.656z"></path><path d="M6.343 17.657l-1.414 1.414"></path><path d="M6.343 6.343l-1.414 -1.414"></path><path d="M17.657 6.343l1.414 -1.414"></path><path d="M17.657 17.657l1.414 1.414"></path><path d="M4 12h-2"></path><path d="M12 4v-2"></path><path d="M20 12h2"></path><path d="M12 20v2"></path></svg></span></button></nav>
 </div>
-{[0,1].map(n=><div class:list={['edge',{flip:n}]} aria-hidden="true">
-<svg viewBox="0 0 22 100" preserveAspectRatio="none"><path d="M3 0V65L11 73V100" fill="none" stroke="currentColor" stroke-width="6"/></svg>
-<div class="track"><i/></div>
-<svg viewBox="0 0 62 68" preserveAspectRatio="none"><path d="M11 0V48L3 56V68M11 6L56 51V68" fill="none" stroke="currentColor" stroke-width="5"/></svg>
-</div>)}
-<button type="button" id="open-map" aria-label={'打开文章地图 '+label} aria-haspopup="dialog" title={'文章地图 · '+label}>
-<svg viewBox="0 0 100 100" aria-hidden="true" shape-rendering="crispEdges">
-<defs><pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="var(--void)" stroke="var(--frame)" stroke-width="4"/></pattern></defs>
-<rect width="100" height="100" fill="url(#tiles)" stroke="var(--frame)" stroke-width="3"/>
-{nearby.map(([a,b])=><rect x={a-8} y={b-8} width="16" height="16" fill="var(--frame)"/>)}
-<g transform={'translate('+x+' '+y+')'}>
-<path d={x<60?'M40 20H60V40H40':'M0 20H-20V40H0'} fill="var(--background)" stroke="currentColor" stroke-width="2"/>
-<rect width="40" height="40" fill="var(--background)" stroke="currentColor" stroke-width="3"/>
-<svg x="2" y="2" width="36" height="36" viewBox="0 0 36 36"><rect class="flood" width="36" height="36" fill="currentColor"/></svg>
-<path d="M0 25V36 M40 24V35" stroke="var(--frame)" stroke-width="4"/>
-<rect x="17" y="17" width="6" height="6" fill="var(--marker)"/>
-</g></svg>
-</button>
-<div id="chapter-scale" role="navigation" aria-label="章节导航" hidden>
-<button type="button" id="chapter-trigger" aria-label="章节目录" aria-controls="chapter-links" aria-expanded="false"></button>
-<div id="chapter-links" hidden></div>
-</div>
-</aside>
-<dialog id="atlas" aria-labelledby="atlas-title">
-<form method="dialog"><button aria-label="关闭地图">✕</button></form>
-<h2 id="atlas-title">文章地图</h2>
-<select aria-label="选择月份">{months.map((month,i)=><option selected={i===index} value={i}>{month.replace('-',' 年 ')} 月</option>)}</select>
-{groups.map((group,k)=><section hidden={k!==index}>
-<div class="map-grid">
-{grid.map(i=>{
- const entries=group.filter(p=>cell(p.date)===i);
- const here=entries.includes(current);
- return entries.length ? <button data-cell={i} class:list={{here}} aria-label={coord(i)+' '+entries.map(p=>p.title).join('、')} title={entries.map(p=>p.title).join('、')}>{coord(i)}</button>:<span aria-hidden="true"/>;
-})}
-</div>
-<p>每格对应一天，点亮的格子有文章。</p>
-<ul>{group.map(p=><li data-entry={cell(p.date)}><a href={p.url} aria-current={p===current?'page':undefined}><b>{coord(cell(p.date))}</b><span>{p.title}</span></a></li>)}</ul>
-</section>)}
+
+<div class="hud-base">
+<nav class="hud-icons steps" aria-label="阅读导航"><button id="previous" hidden={!posts[index+1] || !post} aria-label="上一篇" title="上一篇"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><a id="up" href="#top" aria-label="回到顶部" title="回到顶部"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V8m-6 6 6-6 6 6"></path></svg></a><button id="next" hidden={index<1} aria-label="下一篇" title="下一篇"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></nav>
+</div></aside>
+<dialog id="overview" aria-labelledby="overview-title">
+ <div class="shelf"><div class="map-brow" aria-hidden="true"><svg class="brow" viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"></path></svg><svg class="brow flip" viewBox="0 0 500 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 48V20H36M43 20H295L311 5H466L482 20H500" fill="none" stroke="currentColor" stroke-width="5" vector-effect="non-scaling-stroke"></path></svg><span>ATLAS</span></div>
+  <div class="shelf-tools">
+   <div class="shelf-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg><h2 id="overview-title">笔记地图</h2><small id="total" aria-live="polite"></small></div>
+   <label class="note-find"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/></svg><input id="filter-notes" type="search" aria-label="搜索笔记" placeholder="标题、标签或坐标" autocomplete="off"></label>
+  </div>
+  <div id="scene" role="region" aria-label="笔记地图，拖动平移，滚轮缩放，方向键选择笔记">
+   <div id="sheets"><svg id="wires" aria-hidden="true" viewBox="0 0 1600 1200"></svg></div>
+   <div id="related" hidden></div>
+   <p id="empty" hidden>没有匹配的笔记</p>
+  </div>
+  <div class="desk-bottom">
+   <span class="hint"><span class="pointer-tip"><span class="far-tip">点击分区 · 滚轮缩放</span><span class="near-tip">悬停看引用 · 拖动平移</span></span><span class="touch-tip"><span class="far-tip">点按分区 · 双指缩放</span><span class="near-tip">长按看引用 · 双指缩放</span></span></span>
+   <div class="controls"><div class="lens-tools" role="group" aria-label="地图工具">
+    <button id="minus" title="缩小（−）" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button>
+    <output id="factor" aria-label="缩放比例">100%</output>
+    <button id="plus" title="放大（+）" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></svg></button>
+    <i></i>
+    <button id="fit" title="显示全部笔记（0）" aria-label="显示全部笔记"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    <button id="locate" title="定位当前笔记" aria-label="定位当前笔记"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg></button>
+   </div></div>
+  </div>
+ </div>
 </dialog>
-</>}
+<script is:inline type="application/json" id="atlas-data" set:html={JSON.stringify(atlas).replaceAll('<','\\u003c')}></script>
 <script>
-const atlas=document.querySelector<HTMLDialogElement>('#atlas');
-if(atlas){
- const months=atlas.querySelector('select')!;
- const groups=atlas.querySelectorAll('section');
- function showMonth(){
-  groups.forEach((section,n)=>{
-   section.hidden=n!==months.selectedIndex;
-   section.querySelectorAll('li').forEach(li=>li.hidden=false);
-   section.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
-  });
- }
- document.querySelector('#open-map')!.addEventListener('click',()=>{showMonth();atlas.showModal()});
- months.onchange=showMonth;
- atlas.querySelectorAll<HTMLButtonElement>('[data-cell]').forEach(btn=>{
-  btn.onclick=()=>{
-   const active=btn.getAttribute('aria-pressed')!=='true';
-   showMonth();
-   btn.setAttribute('aria-pressed',String(active));
-   const list=btn.closest('section')!.querySelectorAll('li');
-   list.forEach(li=>li.hidden=active&&li.dataset.entry!==btn.dataset.cell);
-   if(active)btn.closest('section')!.querySelector<HTMLAnchorElement>('li:not([hidden]) a')?.focus();
-  };
- });
-}
-const rail=document.getElementById('rail');
-const article=document.querySelector('article');
-if(rail&&article){
- const visor=document.querySelector<HTMLElement>('.visor')!;
- let pending=false;
- function update(){
-  pending=false;
-  const end=article!.querySelector('.turn')?.getBoundingClientRect().top??article!.getBoundingClientRect().bottom;
-  const total=Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+end-innerHeight+24);
-  const ratio=total<=0?1:Math.max(0,Math.min(1,scrollY/total));
-  const pct=ratio===1?100:Math.floor(ratio*100);
-  rail!.setAttribute('aria-valuenow',String(pct));
-  visor.style.setProperty('--pct',(ratio*100)+'%');
- }
- function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
- new ResizeObserver(schedule).observe(article);
- addEventListener('scroll',schedule,{passive:true});
- addEventListener('resize',schedule);addEventListener('pageshow',schedule);update();
-}
-const scale=document.getElementById('chapter-scale');
-if(scale && article){
- const heads=Array.from(article.querySelectorAll<HTMLElement>('h1,h2,h3'));
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let active=-1, destinations:number[]=[], total=0;
- const trigger=scale.querySelector<HTMLButtonElement>('#chapter-trigger')!;
- const list=scale.querySelector<HTMLElement>('#chapter-links')!;
- // Keep the strip stationary when the full list opens alongside it.
- const limit=13;
- let first=0, hovering=false;
- const ticks=heads.slice(0,limit).map(()=>{
-  const tick=document.createElement('i');
-  trigger.append(tick);
-  return tick;
- });
- const rows=heads.map((head,n)=>{
-  const link=document.createElement('a');
-  if(!head.id)head.id='chapter-'+n;
-  link.href=n?'#'+encodeURIComponent(head.id):'#top';
-  const label=document.createElement('span');
-  label.textContent=n?head.innerText:'文章开头';
-  link.setAttribute('aria-label',label.textContent);
-  link.className='chapter-row';
-  if(head.tagName==='H3')link.classList.add('sub');
-  link.append(label);
-  link.addEventListener('click',e=>{
-   if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-   e.preventDefault();
-   jump(n);
-  });
-  list.append(link);
-  return link;
- });
- function jump(n:number){
-  collapse();
-  heads[n].tabIndex=-1;
-  heads[n].focus({preventScroll:true});
-  scrollTo({top:destinations[n],behavior:reduce.matches?'instant':'smooth'});
- }
- function sync(){
-  const y=Math.max(0,scrollY);
-  const next=total<1?0:Math.max(0,destinations.findLastIndex(start=>y>=start-.7));
-  if(next!==active){
-   rows[active]?.removeAttribute('aria-current');
-   active=next;
-   rows[active].setAttribute('aria-current','location');
-   first=Math.max(0,Math.min(active-Math.floor(limit/2),rows.length-ticks.length));
-   ticks.forEach((tick,i)=>{
-    tick.classList.toggle('sub',rows[first+i].classList.contains('sub'));
-    tick.classList.toggle('current',first+i===active);
-   });
-  }
-  const start=destinations[active],end=destinations[active+1]??total;
-  const fraction=Math.max(0,Math.min(1,(y-start)/Math.max(1,end-start)));
-  const focus=Math.max(0,Math.min(rows.length-1,active+fraction-.5));
-  ticks.forEach((tick,i)=>{
-   const strength=Math.exp(-.42*(first+i-focus)**2).toFixed(3);
-   if(tick.style.getPropertyValue('--near')!==strength)tick.style.setProperty('--near',strength);
-  });
- }
- function measure(){
-  const end=scrollY+(article!.querySelector('.turn')??article!).getBoundingClientRect().top;
-  total=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,end-innerHeight+24));
-  // Keep headings near the upper third, reserving separate stops at the end.
-  const offset=Math.max(100,innerHeight*.28);
-  const gap=Math.min(54,total/heads.length);
-  destinations=heads.map((h,n)=>n?Math.max(0,scrollY+h.getBoundingClientRect().top-offset):0);
-  let ceiling=total;
-  for(let n=heads.length-1;n>0;n--){
-   destinations[n]=Math.min(ceiling,destinations[n]);
-   ceiling=Math.max(0,destinations[n]-gap);
-  }
-  sync();
- }
- function expand(){
-  if(!list.hidden)return;
-  list.hidden=false;
-  trigger.setAttribute('aria-expanded','true');
-  const row=rows[active];
-  list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2;
- }
- function collapse(){
-  list.hidden=true;
-  trigger.setAttribute('aria-expanded','false');
- }
- scale.addEventListener('pointerenter',e=>{
-  if(e.pointerType==='mouse'){hovering=true;expand()}
- });
- scale.addEventListener('pointerleave',e=>{
-  hovering=false;
-  if(e.pointerType==='mouse'&&!list.contains(document.activeElement))collapse();
- });
- trigger.addEventListener('click',e=>{
-  const i=ticks.indexOf(e.target as HTMLElement);
-  if(hovering&&i>=0&&e.detail){jump(first+i);return}
-  if(!list.hidden&&!hovering&&e.detail){collapse();return}
-  expand();
-  if(!e.detail)rows[active].focus();
- });
- scale.addEventListener('focusout',e=>{if(!scale.contains(e.relatedTarget as Node))collapse()});
- document.addEventListener('pointerdown',e=>{if(!scale.contains(e.target as Node))collapse()});
- scale.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){collapse();trigger.focus();return}
-  const n=e.target===trigger?active:rows.indexOf(e.target as HTMLAnchorElement);
-  const target=({ArrowUp:n-1,ArrowDown:n+1,Home:0,End:rows.length-1} as Record<string,number>)[e.key];
-  if(target===undefined)return;
-  e.preventDefault();expand();
-  rows[Math.min(rows.length-1,Math.max(0,target))].focus();
- });
- if(rows.length>1){
-  scale.hidden=false;
-  const obs=new ResizeObserver(measure);
-  obs.observe(article);
-  addEventListener('resize',measure);
-  let scheduled=false;
-  addEventListener('scroll',()=>{
-   if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync()})}
-  },{passive:true});
-  addEventListener('pageshow',measure);
-  measure();
- }
-}
+ import './atlas.js';
 </script>
