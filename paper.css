@@ -162,10 +162,10 @@ html[data-theme=dark]{--marker:#73daef}
 .flip{transform:scaleX(-1);left:auto!important;right:0}
 .data{position:absolute;left:25px;top:37px;display:grid;gap:3px}
 .data span{color:var(--muted-foreground);font-size:.83em}
-.readout{position:static!important;text-align:center;margin-top:10px}
+.readout{font-weight:400;opacity:.76;position:static!important;text-align:center;margin-top:10px}
 .readout>div{display:flex;gap:6px;align-items:center;font-size:.9em;margin-top:2px}
 .ratio{min-width:4ch;text-align:right}
-.energy{width:102px;border-left:2px solid var(--frame);height:6px;background:var(--hud)}
+.energy{width:102px;border-left:1px solid var(--frame);height:3px;opacity:.76;background:var(--hud)}
 .energy i{display:block;height:100%;width:var(--pct);background:var(--accent)}
 #open-map{position:absolute;right:26px;top:36px;width:var(--size);pointer-events:auto}
 #open-map:hover{filter:contrast(1.35)}
@@ -174,8 +174,9 @@ html[data-theme=dark]{--marker:#73daef}
 .edge svg:first-child{width:22px;height:var(--cap)}
 .edge svg:last-child{height:68px;width:62px}
 .track{flex:1;width:14px;margin-left:8px;border-left:5px solid var(--frame);border-right:3px solid var(--frame);position:relative}
-.track:after{content:"";position:absolute;inset:0 -6px 0 auto;width:4px;background:repeating-linear-gradient(currentColor 0 2px,transparent 2px 8px)}
-.flip .track i{display:block;width:4px;height:var(--pct);background:var(--accent);margin-left:-5px}
+.edge:not(.flip) .track{border-right:0}
+.flip .track:after{content:"";opacity:.65;position:absolute;inset:0 -6px 0 auto;width:4px;background:repeating-linear-gradient(currentColor 0 1px,transparent 1px 8px)}
+.flip .track i{display:block;opacity:.5;width:3px;height:var(--pct);background:var(--accent);margin-left:-5px}
 body:has(.visor){padding-top:58px}
 html:has(.visor){scroll-padding-top:70px}
 body:has(.visor) #up{right:26px;bottom:calc(48px + env(safe-area-inset-bottom));border:0;background:var(--background)}
@@ -191,7 +192,7 @@ body:has(.visor) .app-layout{padding-inline:36px}
 .edge svg:first-child{width:13px}
 .edge svg:last-child{width:22px;height:36px}
 .track{width:8px;margin-left:4px;border-width:0 2px 0 3px}
-.flip .track i{width:3px;margin-left:-3px}
+.flip .track i{width:2px;margin-left:-3px}
 body:has(.visor) #up{right:86px;top:38px;bottom:auto}
 }
 @media(max-width:600px),(max-height:540px){
@@ -201,7 +202,7 @@ body:has(.visor) #up{right:86px;top:38px;bottom:auto}
 .edge svg:first-child{width:9px}
 .edge svg:last-child{width:14px;height:22px}
 .track{margin-left:2px;width:5px;border-width:0 1px 0 2px}
-.track:after{width:2px;right:-3px}
+.flip .track:after{width:2px;right:-3px}
 .flip .track i{width:2px;margin-left:-2px}
 .data{left:12px;top:26px;font-size:9px}
 .energy{width:62px}
