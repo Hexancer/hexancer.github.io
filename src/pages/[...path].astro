@@ -1,5 +1,5 @@
 ---
-import Shell from '../../Shell.astro';
+import Shell from '../../Paper.astro';
 import {posts} from '../../posts.js';
 export function getStaticPaths(){
  return posts.map((p,i)=>({params:{path:'posts/'+p.slug},props:{i}}));
@@ -12,7 +12,8 @@ const Content=p.mod.Content;
 <article>
 <small>{p.date.replaceAll('-','.')} · {p.categories.join(' · ')}</small>
 <h1>{p.title}</h1>
-<small class="meta">{p.tags.map(t=><a href={'/archive/?q='+encodeURIComponent(t)}>#{t}</a>)}</small>
+<small class="meta">{p.tags.map(t=><a href={'/archive/?tag='+encodeURIComponent(t)}>#{t}</a>)}</small>
+{p.slug==='first-issue' && <p class="text-muted-foreground text-sm">这篇文章记录的是博客初版的漫画封面。</p>}
 <Content/>
 <div class="turn">
 <a href={older?.url || '/'}>← {older?.title || '首页'}</a>

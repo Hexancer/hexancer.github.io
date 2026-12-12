@@ -1,5 +1,5 @@
 ---
-import Shell from '../../Shell.astro';
+import Shell from '../../Paper.astro';
 import {posts} from '../../posts.js';
 ---
 <Shell title="文章归档">
@@ -9,28 +9,30 @@ import {posts} from '../../posts.js';
 <input id="find" type="search" placeholder="输入标题、正文、分类或标签"/>
 <p id="count" aria-live="polite"></p>
 <div id="list">
-{posts.map(p=><a href={p.url}><small>{p.date.replaceAll('-','.')} · {p.categories.join(' · ')}</small><b>{p.title}</b><p>{p.tags.join(' / ')}</p></a>)}
+{posts.map(p=><a href={p.url} data-tags={JSON.stringify(p.tags)}><small>{p.date.replaceAll('-','.')} · {p.categories.join(' · ')}</small><b>{p.title}</b><p>{p.tags.join(' / ')}</p></a>)}
 </div>
 </article>
 <script is:inline>
 const input=document.querySelector('#find'),items=[...document.querySelectorAll('#list a')];
 let index;
+let tag=new URLSearchParams(location.search).get('tag');
+input.addEventListener('input',()=>{tag=null});
 async function filter(){
  const query=input.value.trim().toLowerCase();
- if(query){
+ if(query && !tag){
   try{index ??= fetch('/search.json').then(r=>r.json()); await index}
   catch{index=null;document.querySelector('#count').textContent='索引加载失败，请刷新重试';return}
  }
  if(query!==input.value.trim().toLowerCase())return;
- const bodies=query?await index:{};
+ const bodies=query&&!tag?await index:{};
  let n=0;
  for(const a of items){
- a.hidden=!(a.textContent+' '+(bodies[a.getAttribute('href')]||'')).toLowerCase().includes(query);
+ a.hidden=tag?!JSON.parse(a.dataset.tags).includes(tag):!(a.textContent+' '+(bodies[a.getAttribute('href')]||'')).toLowerCase().includes(query);
  if(!a.hidden)n++;
  }
  document.querySelector('#count').textContent=n?'共 '+n+' 篇':'没有找到文章，试试其他关键词。';
 }
-input.value=new URLSearchParams(location.search).get('q')||'';
+input.value=tag||new URLSearchParams(location.search).get('q')||'';
 input.oninput=filter;filter();
 </script>
 </Shell>

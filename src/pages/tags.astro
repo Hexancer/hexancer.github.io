@@ -1,0 +1,8 @@
+---
+import Paper from '../../Paper.astro';
+import {posts} from '../../posts.js';
+const tags=[...new Set(posts.flatMap(p=>p.tags))].sort();
+---
+<Paper title="标签"><article><h1>标签</h1>
+<div class="flex flex-wrap gap-6">{tags.map(t=><a href={'/archive/?tag='+encodeURIComponent(t)}>#{t} <small>{posts.filter(p=>p.tags.includes(t)).length}</small></a>)}</div>
+</article></Paper>

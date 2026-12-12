@@ -1,31 +1,52 @@
 ---
-import Shell from '../../Shell.astro';
+import Paper from '../../Paper.astro';
+import Card from '../../Card.astro';
+import avatar from '../../portrait.png?url';
 import {posts} from '../../posts.js';
-import cover from '../../orbit.webp?url';
+const featuredPosts=posts.filter(p=>p.featured);
+const recentPosts=posts.filter(p=>!p.featured);
 ---
-<Shell home>
-<h1><svg class="logo" role="img" aria-label="Hexancer" viewBox="0 0 495 90">
-<defs><g id="title" transform="translate(18 3) skewX(-9)" fill-rule="evenodd" stroke-linejoin="round"><path transform="translate(0)" d="M0 0H17V29H35V0H52V76H35V46H17V76H0Z"/><path transform="translate(59)" d="M0 0H52V16H17V30H45V45H17V60H52V76H0Z"/><path transform="translate(118)" d="M0 0H19L26 22L34 0H52L37 37L53 76H34L26 52L18 76H-1L15 37Z"/><path transform="translate(177)" d="M-2 76L12 0H40L54 76H36L34 61H18L16 76ZM20 46H32L26 13Z"/><path transform="translate(236)" d="M0 0H18L36 41V0H52V76H35L16 34V76H0Z"/><path transform="translate(295)" d="M52 28H35V16H17V60H35V47H52V66L42 76H10L0 66V10L10 0H42L52 10Z"/><path transform="translate(354)" d="M0 0H52V16H17V30H45V45H17V60H52V76H0Z"/><path transform="translate(413)" d="M0 0H42L52 10V38L42 46L55 76H36L25 49H17V76H0ZM17 15V34H35V15Z"/></g></defs>
-<use href="#title" y="7" x="4" fill="#191715" stroke="#191715" stroke-width="5"/>
-<use href="#title" fill="#ffcb37" stroke="#191715" stroke-width="5"/>
-<use href="#title" fill="#ed4626" stroke="#ffcb37" stroke-width="1.5"/>
-</svg><span class="price">VOL. 1<b>10¢</b></span></h1>
-<figure><img src={cover} width="2001" height="786" alt="黑猫宇航员操纵飞船，一枚红白火箭划过星空"><figcaption>你好，我是 Hexancer！</figcaption><span class="caption">下一站，博客！</span></figure>
-
-<section id="latest">
-<h2>最新文章 <small>LATEST ISSUES</small><a href="/archive/">全部归档 →</a></h2>
-{posts.slice(0,5).map((post,i)=>
-<a class="issue" href={post.url}>
-<div class="no">ISSUE<br/>#{String(posts.length-i).padStart(3,'0')}</div>
-<div><small>{post.date.replaceAll('-','.')}　{post.categories.join(' · ')}</small>
-<h3>{post.title}</h3>
-<p>{post.description}</p></div><b>↗</b></a>)}
+<Paper home>
+<section id="hero" class="border-border border-b pt-8 pb-8">
+<div id="about">
+<h1 class="my-4 inline-block text-4xl font-bold sm:my-6 sm:text-[2.5rem]">你好，我是 Hexancer<span class="text-accent">.</span></h1>
+<p>我在这里写开发笔记，也记录生活里的想法。</p>
+<div class="links mt-5 flex items-center gap-5 text-sm">
+<a href="https://github.com/Hexancer">GitHub ↗</a>
+<a href="https://github.com/Hexancer?tab=repositories">项目 ↗</a>
+<a href="https://github.com/Hexancer?tab=stars">收藏 ↗</a>
+<a href="/feed.xml" data-sub aria-label="订阅博客"><svg  xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" width="18"  height="18"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-rss"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M4 4a16 16 0 0 1 16 16" /><path d="M4 11a9 9 0 0 1 9 9" /></svg></a>
+</div></div>
+<div class="portrait"><img width="384" height="384" src={avatar} alt="Hexancer 的 GitHub 头像"/><canvas hidden aria-label="Hexancer 的双色网点头像" role="img"></canvas></div>
 </section>
-<section id="about"><h2>关于 Hexancer <small>ABOUT</small></h2>
-<p>这里是 Hexancer 的个人博客。黑猫负责驾驶飞船，我在这里写开发笔记和日常随笔。</p></section>
-<nav aria-label="GitHub 导航">
-<a href="https://github.com/Hexancer?tab=repositories"><svg class="pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#191715" d="M1 1h1v1h-1ZM2 1h1v1h-1ZM3 1h1v1h-1ZM4 1h1v1h-1ZM5 1h1v1h-1ZM6 1h1v1h-1ZM7 1h1v1h-1ZM8 1h1v1h-1ZM9 1h1v1h-1ZM10 1h1v1h-1ZM11 1h1v1h-1ZM12 1h1v1h-1ZM1 2h1v1h-1ZM4 2h1v1h-1ZM10 2h1v1h-1ZM13 2h1v1h-1ZM1 3h1v1h-1ZM4 3h1v1h-1ZM7 3h1v1h-1ZM8 3h1v1h-1ZM10 3h1v1h-1ZM14 3h1v1h-1ZM1 4h1v1h-1ZM4 4h1v1h-1ZM7 4h1v1h-1ZM8 4h1v1h-1ZM10 4h1v1h-1ZM14 4h1v1h-1ZM1 5h1v1h-1ZM4 5h1v1h-1ZM10 5h1v1h-1ZM14 5h1v1h-1ZM1 6h1v1h-1ZM4 6h1v1h-1ZM5 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM9 6h1v1h-1ZM10 6h1v1h-1ZM14 6h1v1h-1ZM1 7h1v1h-1ZM14 7h1v1h-1ZM1 8h1v1h-1ZM4 8h1v1h-1ZM5 8h1v1h-1ZM6 8h1v1h-1ZM7 8h1v1h-1ZM8 8h1v1h-1ZM9 8h1v1h-1ZM10 8h1v1h-1ZM11 8h1v1h-1ZM14 8h1v1h-1ZM1 9h1v1h-1ZM3 9h1v1h-1ZM12 9h1v1h-1ZM14 9h1v1h-1ZM1 10h1v1h-1ZM3 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM12 10h1v1h-1ZM14 10h1v1h-1ZM1 11h1v1h-1ZM3 11h1v1h-1ZM12 11h1v1h-1ZM14 11h1v1h-1ZM1 12h1v1h-1ZM3 12h1v1h-1ZM5 12h1v1h-1ZM6 12h1v1h-1ZM7 12h1v1h-1ZM8 12h1v1h-1ZM9 12h1v1h-1ZM10 12h1v1h-1ZM12 12h1v1h-1ZM14 12h1v1h-1ZM1 13h1v1h-1ZM3 13h1v1h-1ZM12 13h1v1h-1ZM14 13h1v1h-1ZM1 14h1v1h-1ZM2 14h1v1h-1ZM3 14h1v1h-1ZM4 14h1v1h-1ZM5 14h1v1h-1ZM6 14h1v1h-1ZM7 14h1v1h-1ZM8 14h1v1h-1ZM9 14h1v1h-1ZM10 14h1v1h-1ZM11 14h1v1h-1ZM12 14h1v1h-1ZM13 14h1v1h-1ZM14 14h1v1h-1Z"/><path fill="#ffcb37" d=""/><path fill="#fff2ce" d="M5 2h1v1h-1ZM6 2h1v1h-1ZM7 2h1v1h-1ZM8 2h1v1h-1ZM9 2h1v1h-1ZM5 3h1v1h-1ZM6 3h1v1h-1ZM9 3h1v1h-1ZM5 4h1v1h-1ZM6 4h1v1h-1ZM9 4h1v1h-1ZM5 5h1v1h-1ZM6 5h1v1h-1ZM7 5h1v1h-1ZM8 5h1v1h-1ZM9 5h1v1h-1ZM4 9h1v1h-1ZM5 9h1v1h-1ZM6 9h1v1h-1ZM7 9h1v1h-1ZM8 9h1v1h-1ZM9 9h1v1h-1ZM10 9h1v1h-1ZM11 9h1v1h-1ZM4 10h1v1h-1ZM11 10h1v1h-1ZM4 11h1v1h-1ZM5 11h1v1h-1ZM6 11h1v1h-1ZM7 11h1v1h-1ZM8 11h1v1h-1ZM9 11h1v1h-1ZM10 11h1v1h-1ZM11 11h1v1h-1ZM4 12h1v1h-1ZM11 12h1v1h-1ZM4 13h1v1h-1ZM5 13h1v1h-1ZM6 13h1v1h-1ZM7 13h1v1h-1ZM8 13h1v1h-1ZM9 13h1v1h-1ZM10 13h1v1h-1ZM11 13h1v1h-1Z"/><path fill="#ed4626" d="M2 2h1v1h-1ZM3 2h1v1h-1ZM11 2h1v1h-1ZM12 2h1v1h-1ZM2 3h1v1h-1ZM3 3h1v1h-1ZM11 3h1v1h-1ZM12 3h1v1h-1ZM13 3h1v1h-1ZM2 4h1v1h-1ZM3 4h1v1h-1ZM11 4h1v1h-1ZM12 4h1v1h-1ZM13 4h1v1h-1ZM2 5h1v1h-1ZM3 5h1v1h-1ZM11 5h1v1h-1ZM12 5h1v1h-1ZM13 5h1v1h-1ZM2 6h1v1h-1ZM3 6h1v1h-1ZM11 6h1v1h-1ZM12 6h1v1h-1ZM13 6h1v1h-1ZM2 7h1v1h-1ZM3 7h1v1h-1ZM4 7h1v1h-1ZM5 7h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM8 7h1v1h-1ZM9 7h1v1h-1ZM10 7h1v1h-1ZM11 7h1v1h-1ZM12 7h1v1h-1ZM13 7h1v1h-1ZM2 8h1v1h-1ZM3 8h1v1h-1ZM12 8h1v1h-1ZM13 8h1v1h-1ZM2 9h1v1h-1ZM13 9h1v1h-1ZM2 10h1v1h-1ZM13 10h1v1h-1ZM2 11h1v1h-1ZM13 11h1v1h-1ZM2 12h1v1h-1ZM13 12h1v1h-1ZM2 13h1v1h-1ZM13 13h1v1h-1Z"/></svg><span><strong>我的项目</strong><small>REPOSITORIES</small></span><i>↗</i></a>
-<a href="https://github.com/Hexancer?tab=stars"><svg class="pixel" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#191715" d="M7 0h1v1h-1ZM8 0h1v1h-1ZM6 1h1v1h-1ZM9 1h1v1h-1ZM6 2h1v1h-1ZM9 2h1v1h-1ZM5 3h1v1h-1ZM10 3h1v1h-1ZM5 4h1v1h-1ZM10 4h1v1h-1ZM0 5h1v1h-1ZM1 5h1v1h-1ZM2 5h1v1h-1ZM3 5h1v1h-1ZM4 5h1v1h-1ZM11 5h1v1h-1ZM12 5h1v1h-1ZM13 5h1v1h-1ZM14 5h1v1h-1ZM15 5h1v1h-1ZM0 6h1v1h-1ZM15 6h1v1h-1ZM1 7h1v1h-1ZM5 7h1v1h-1ZM10 7h1v1h-1ZM14 7h1v1h-1ZM2 8h1v1h-1ZM5 8h1v1h-1ZM10 8h1v1h-1ZM13 8h1v1h-1ZM3 9h1v1h-1ZM12 9h1v1h-1ZM3 10h1v1h-1ZM12 10h1v1h-1ZM2 11h1v1h-1ZM7 11h1v1h-1ZM8 11h1v1h-1ZM13 11h1v1h-1ZM2 12h1v1h-1ZM5 12h1v1h-1ZM6 12h1v1h-1ZM9 12h1v1h-1ZM10 12h1v1h-1ZM13 12h1v1h-1ZM1 13h1v1h-1ZM3 13h1v1h-1ZM4 13h1v1h-1ZM11 13h1v1h-1ZM12 13h1v1h-1ZM14 13h1v1h-1ZM1 14h1v1h-1ZM2 14h1v1h-1ZM13 14h1v1h-1ZM14 14h1v1h-1Z"/><path fill="#ffcb37" d="M7 1h1v1h-1ZM8 1h1v1h-1ZM7 2h1v1h-1ZM8 2h1v1h-1ZM6 3h1v1h-1ZM8 3h1v1h-1ZM9 3h1v1h-1ZM7 4h1v1h-1ZM8 4h1v1h-1ZM9 4h1v1h-1ZM6 5h1v1h-1ZM7 5h1v1h-1ZM8 5h1v1h-1ZM9 5h1v1h-1ZM10 5h1v1h-1ZM2 6h1v1h-1ZM3 6h1v1h-1ZM4 6h1v1h-1ZM5 6h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM9 6h1v1h-1ZM10 6h1v1h-1ZM11 6h1v1h-1ZM12 6h1v1h-1ZM13 6h1v1h-1ZM14 6h1v1h-1ZM2 7h1v1h-1ZM3 7h1v1h-1ZM4 7h1v1h-1ZM6 7h1v1h-1ZM7 7h1v1h-1ZM8 7h1v1h-1ZM9 7h1v1h-1ZM11 7h1v1h-1ZM12 7h1v1h-1ZM13 7h1v1h-1ZM3 8h1v1h-1ZM4 8h1v1h-1ZM6 8h1v1h-1ZM7 8h1v1h-1ZM8 8h1v1h-1ZM9 8h1v1h-1ZM11 8h1v1h-1ZM12 8h1v1h-1ZM4 9h1v1h-1ZM5 9h1v1h-1ZM6 9h1v1h-1ZM7 9h1v1h-1ZM8 9h1v1h-1ZM9 9h1v1h-1ZM10 9h1v1h-1ZM11 9h1v1h-1ZM4 10h1v1h-1ZM5 10h1v1h-1ZM6 10h1v1h-1ZM7 10h1v1h-1ZM8 10h1v1h-1ZM9 10h1v1h-1ZM10 10h1v1h-1ZM11 10h1v1h-1ZM3 11h1v1h-1ZM4 11h1v1h-1ZM5 11h1v1h-1ZM6 11h1v1h-1ZM9 11h1v1h-1ZM10 11h1v1h-1ZM11 11h1v1h-1ZM12 11h1v1h-1ZM3 12h1v1h-1ZM4 12h1v1h-1ZM11 12h1v1h-1ZM12 12h1v1h-1ZM2 13h1v1h-1ZM13 13h1v1h-1Z"/><path fill="#fff2ce" d="M7 3h1v1h-1ZM6 4h1v1h-1ZM5 5h1v1h-1ZM1 6h1v1h-1Z"/><path fill="#ed4626" d=""/></svg><span><strong>我的收藏</strong><small>STARRED</small></span><i>↗</i></a>
-</nav>
-
-</Shell>
+{featuredPosts.length>0 && <section id="featured" class="pt-10 pb-4 border-border border-b">
+<h2 class="text-2xl font-semibold tracking-wide">精选文章</h2>
+<ul>{featuredPosts.map(data=><Card variant="h3" data={data}/>)}</ul></section>}
+{recentPosts.length>0 && <section id="recent-posts" class="pt-10 pb-2">
+<h2 class="text-2xl font-semibold tracking-wide">最新文章</h2>
+<ul>{recentPosts.slice(0,5).map(data=><Card variant="h3" data={data}/>)}</ul></section>}
+<div class="my-8 text-center"><a class="inline-flex items-center gap-2" href="/archive/">全部文章 <svg  xmlns="http://www.w3.org/2000/svg"  aria-hidden="true" width="18"  height="18"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></svg></a></div>
+</Paper>
+<script>
+const img=document.querySelector<HTMLImageElement>('.portrait img')!;
+const canvas=document.querySelector<HTMLCanvasElement>('.portrait canvas')!;
+async function portrait(){
+ await img.decode();
+ const n=144;
+ canvas.width=canvas.height=n;
+ const ctx=canvas.getContext('2d')!;
+ ctx.drawImage(img,0,0,n,n);
+ const frame=ctx.getImageData(0,0,n,n),d=frame.data;
+ const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=(y*n+x)*4;
+  const v=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;
+  const t=(bayer[(y%4)*4+x%4]+.5)/16;
+  const level=Math.min(3,Math.floor(Math.pow(v,.83)*3+t));
+  const rgb=[[18,41,58],[55,95,119],[162,184,190],[250,248,236]][level];
+  d.set(rgb,i);
+ }
+ ctx.putImageData(frame,0,0);canvas.hidden=false;img.hidden=true;
+}
+portrait().catch(()=>{});
+</script>
