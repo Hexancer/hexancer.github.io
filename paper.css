@@ -238,7 +238,6 @@ body:has(.visor) #up:hover{color:var(--foreground)}
 .chapter-row.sub i{--length:calc(10px + var(--near,0)*12px)}
 .expanded .chapter-row i{width:calc(var(--length) + var(--extra,0px))}
 .expanded .chapter-row:is(:hover,:focus-visible) i{opacity:1}
-.chapter-row[aria-current]::after{content:"";position:absolute;right:var(--axis);top:clamp(3px,calc(100% * var(--part,0)),100% - 3px);width:6px;height:6px;transform:translate(50%,-50%) rotate(45deg);background:var(--marker);box-shadow:0 0 0 1px var(--background);transition:top .12s linear}
 @media(max-width:1100px){
  .visor{--axis:6px}
  #chapter-scale{--span:26px;--reach:.81}
@@ -246,10 +245,9 @@ body:has(.visor) #up:hover{color:var(--foreground)}
 @media(max-width:600px),(max-height:540px){
  .visor{--axis:4px}
  #chapter-scale{--span:20px;--reach:.55;max-height:min(160px,calc(100dvh - 176px))}
- .chapter-row[aria-current]::after{width:5px;height:5px}
  body:has(.visor) article{padding-right:5px}
 }
 @media(pointer:coarse) and (min-height:420px){
  #chapter-scale{--base-row:34px;--spread:10px;max-height:160px}
 }
-@media(prefers-reduced-motion:reduce){.chapter-row span,.chapter-row i,.chapter-row[aria-current]::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.chapter-row span,.chapter-row i{transition:none}}

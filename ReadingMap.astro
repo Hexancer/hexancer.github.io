@@ -158,7 +158,6 @@ if(scale && article){
    if(row.style.getPropertyValue('--near')!==proximity)row.style.setProperty('--near',proximity);
    if(!locked && row.style.getPropertyValue('--spacing')!==proximity)row.style.setProperty('--spacing',proximity);
   });
-  rows[active].style.setProperty('--part',fraction.toFixed(4));
   follow();
  }
  function measure(){
