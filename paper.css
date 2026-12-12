@@ -214,7 +214,7 @@ body:has(.visor) #up:hover{color:var(--foreground)}
 @media(min-width:1101px){.edge svg:first-child{height:calc(var(--cap) - 10px)}}
 /* The baseline is part of the right edge. Only the compact center section is interactive. */
 #chapter-scale{
- --row:32px;--span:40px;--reach:1;
+ --base-row:24px;--spread:14px;--span:40px;--reach:1;
  position:absolute;top:51%;transform:translateY(-50%);right:0;
  width:calc(var(--axis) + var(--span));max-height:min(160px,calc(100dvh - 216px));
  overflow:auto;scrollbar-width:none;overscroll-behavior:contain;
@@ -222,7 +222,7 @@ body:has(.visor) #up:hover{color:var(--foreground)}
 }
 #chapter-scale::-webkit-scrollbar{display:none}
 #chapter-scale.expanded{width:min(82vw,260px);background:linear-gradient(90deg,transparent,var(--background) 14%,var(--background) 87%,transparent)}
-.chapter-row{position:relative;display:flex;align-items:center;justify-content:flex-end;height:var(--row);
+.chapter-row{position:relative;display:flex;align-items:center;justify-content:flex-end;height:calc(var(--base-row) + var(--spacing,0)*var(--spread));
  padding-right:var(--axis);font:500 13px/1.3 system-ui;letter-spacing:0;color:var(--muted-foreground)}
 .chapter-row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:0;transition:opacity .14s,transform .16s;transform:translateX(5px);max-width:calc(100% - 80px)}
 .expanded .chapter-row span{opacity:1;transform:none}
@@ -230,16 +230,15 @@ body:has(.visor) #up:hover{color:var(--foreground)}
 .chapter-row:is(:hover,:focus-visible){color:var(--foreground)}
 .chapter-row:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
 .chapter-row:focus-visible{outline-offset:-2px}
-.chapter-row div{display:grid;flex:none;justify-items:end;align-content:center;gap:3px;width:var(--span);height:100%}
+.chapter-row div{display:grid;flex:none;justify-items:end;align-items:center;width:var(--span);height:100%}
 .expanded .chapter-row div{width:52px}
-.chapter-row i{--len:7px;width:calc(var(--len)*var(--reach));height:1px;opacity:.43;background:var(--accent);transition:width .15s ease-out,opacity .16s}
-.chapter-row i:nth-child(2n){--len:12px}
-.chapter-row i:nth-child(4){--len:21px;opacity:.82;box-shadow:0 1px var(--frame)}
-.chapter-row.sub i:nth-child(4){--len:16px}
-.chapter-row[aria-current] i:nth-child(4){--len:26px;opacity:1;box-shadow:0 1px currentColor}
-.expanded .chapter-row i{width:calc(var(--len) + var(--extra,0px))}
-.expanded .chapter-row:hover i{opacity:.88}
-.chapter-row[aria-current]::after{content:"";position:absolute;right:var(--axis);top:calc(4px + (var(--row) - 8px)*var(--part,0));width:6px;height:6px;transform:translate(50%,-50%) rotate(45deg);background:var(--marker);box-shadow:0 0 0 1px var(--background);transition:top .12s linear}
+.chapter-row i{--length:calc(13px + var(--near,0)*14px);width:calc(var(--length)*var(--reach));
+ height:4px;transform:scaleY(calc(.25 + var(--near,0)*.75));opacity:calc(.46 + var(--near,0)*.54);
+ background:var(--accent);transition:width .12s ease-out,opacity .1s,transform .1s}
+.chapter-row.sub i{--length:calc(10px + var(--near,0)*12px)}
+.expanded .chapter-row i{width:calc(var(--length) + var(--extra,0px))}
+.expanded .chapter-row:is(:hover,:focus-visible) i{opacity:1}
+.chapter-row[aria-current]::after{content:"";position:absolute;right:var(--axis);top:clamp(3px,calc(100% * var(--part,0)),100% - 3px);width:6px;height:6px;transform:translate(50%,-50%) rotate(45deg);background:var(--marker);box-shadow:0 0 0 1px var(--background);transition:top .12s linear}
 @media(max-width:1100px){
  .visor{--axis:6px}
  #chapter-scale{--span:26px;--reach:.81}
@@ -251,6 +250,6 @@ body:has(.visor) #up:hover{color:var(--foreground)}
  body:has(.visor) article{padding-right:5px}
 }
 @media(pointer:coarse) and (min-height:420px){
- #chapter-scale{--row:40px;max-height:160px}
+ #chapter-scale{--base-row:34px;--spread:10px;max-height:160px}
 }
 @media(prefers-reduced-motion:reduce){.chapter-row span,.chapter-row i,.chapter-row[aria-current]::after{transition:none}}
