@@ -1,0 +1,13 @@
+title: Hexancer · 太空漫游记
+url: https://hexancer.github.io
+lang: zh-CN
+timezone: Asia/Shanghai
+permalink: /posts/:slug/
+plugins:
+  - jekyll-feed
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post

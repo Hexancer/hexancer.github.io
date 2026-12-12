@@ -1,0 +1,26 @@
+---
+layout: post
+title: 文章归档
+permalink: /archive/
+---
+<label for="find">搜索文章</label>
+<input id="find" type="search" placeholder="输入标题、正文、分类或标签">
+<p id="count" aria-live="polite"></p>
+<div id="list">
+{% for post in site.posts %}
+<a href="{{ post.url }}" data-body="{{ post.content | strip_html | escape }}"><small>{{ post.date | date: "%Y.%m.%d" }} · {{ post.categories | join: " · " | escape }}</small><b>{{ post.title | escape }}</b><p>{{ post.tags | join: " / " | escape }}</p></a>
+{% endfor %}
+</div>
+<script>
+const input=document.querySelector('#find'),items=[...document.querySelectorAll('#list a')];
+function filter(){
+ let n=0;
+ for(const a of items){
+ a.hidden=!(a.textContent+' '+a.dataset.body).toLowerCase().includes(input.value.trim().toLowerCase());
+ if(!a.hidden)n++;
+ }
+ document.querySelector('#count').textContent=n?'共 '+n+' 篇':'没有找到文章，试试其他关键词。';
+}
+input.value=new URLSearchParams(location.search).get('q')||'';
+input.oninput=filter;filter();
+</script>
