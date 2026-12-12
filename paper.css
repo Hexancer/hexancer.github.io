@@ -1,0 +1,127 @@
+@import "tailwindcss" source(none);
+@source "./Paper.astro";
+@source "./Card.astro";
+@source "./src/pages";
+/* Register design tokens for Tailwind v4 */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --font-app: var(--font-google-sans-code);
+}
+
+/* Light theme values */
+:root,
+[data-theme="light"] {
+  --background: #fdfdfd;
+  --foreground: #282728;
+  --accent: #006cac;
+  --accent-foreground: #ffffff;
+  --muted: #e6e6e6;
+  --muted-foreground: #6b7280;
+  --border: #ece9e9;
+}
+
+/* Dark theme values */
+[data-theme="dark"] {
+  --background: #212737;
+  --foreground: #eaedf3;
+  --accent: #ff6b01;
+  --accent-foreground: #ffffff;
+  --muted: #343f60;
+  --muted-foreground: #afb9ca;
+  --border: #ab4b08;
+}
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  * {
+    @apply border-border outline-accent/75;
+    scrollbar-width: auto;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+  a,
+  button,
+  #main-content {
+    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility max-w-app {
+  @apply max-w-3xl;
+}
+
+@utility app-layout {
+  @apply max-w-app mx-auto w-full px-4;
+}
+
+@utility active-nav {
+  @apply underline decoration-wavy decoration-2 underline-offset-8;
+}
+
+:target {
+  scroll-margin-block: 1rem;
+}
+:root{--background:#faf9f5;--foreground:#27292d;--accent:#08658b;--muted-foreground:#606570;--border:#d9d9d4;color-scheme:light}
+[data-theme=dark]{--border:#444d5e;--muted-foreground:#c0c6d2;--accent:#ff985a;color-scheme:dark}
+body{background:var(--background);color:var(--foreground);font:1rem/1.78 ui-monospace,Menlo,Consolas,"PingFang SC","Microsoft Yahei",monospace}
+.app-layout{padding-inline:1.35rem}
+nav,header,footer,.turn{display:flex;align-items:center;justify-content:space-between}
+nav{gap:1.4rem}
+nav a,nav button,.brand{padding-block:.5rem}
+a:hover,button:hover{color:var(--accent)}
+button svg,nav svg{width:21px;height:21px}
+[data-theme=dark] .moon,html:not([data-theme=dark]) .sun{display:none}
+#hero{display:flex;align-items:center;gap:2rem;justify-content:space-between}
+#hero p{max-width:27em}
+.portrait{width:146px;flex:none;position:relative;isolation:isolate;margin:0 12px 10px 0}
+.portrait:before{content:"";position:absolute;inset:15px -12px -12px 15px;z-index:-1;background:radial-gradient(circle,var(--accent) 1px,transparent 1.2px) 0 0/5px 5px;mask-image:linear-gradient(135deg,transparent,#000)}
+.portrait img,.portrait canvas{width:100%;aspect-ratio:1}
+.portrait canvas{image-rendering:pixelated}
+.portrait img{filter:grayscale(1)}
+article{max-width:36em;font:1.125rem/1.85 system-ui,sans-serif;margin:3em auto;overflow-wrap:anywhere}
+article h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.32;font-weight:750;margin:.35em 0 .65em;text-wrap:balance}
+article h2,article h3{font-weight:700;font-size:1.35em;line-height:1.5;margin:1.9em 0 .65em}
+article h3{font-size:1.17em}
+article p,article pre,article blockquote{margin:1.15em 0}
+article a,footer a,.links a{color:var(--accent);text-decoration:underline dashed;text-underline-offset:4px}
+article small{color:var(--muted-foreground)}
+.meta a{margin-right:.9em}
+article hr,.turn{margin-top:2.6rem;border-top:1px solid var(--border)}
+article pre,article table{display:block;overflow:auto;padding:1em}
+article pre{background:#212737;color:#eee}
+article blockquote{border-left:3px solid var(--accent);padding-left:1em}
+article ul,article ol{padding-left:1.5em;list-style:revert}
+.turn{gap:1rem;padding-top:1.5em;font-size:.92em}
+#list a{display:block;padding-block:1em;border-bottom:1px solid var(--border);text-decoration:none}
+#list a:hover b{text-decoration:underline}
+#list small,#list b{display:block}
+#list p,#count{margin:.3em 0;color:var(--muted-foreground);font-size:.9em}
+input{border:1px solid var(--muted-foreground);padding:.6em;width:100%;margin:.5em 0}
+dialog{margin:auto;padding:1.5em;max-width:min(90%,440px);background:var(--background);color:var(--foreground);border:1px solid var(--border)}
+dialog::backdrop{background:#14192699}
+dialog a,#copy{color:var(--accent);font-weight:bold}
+dialog h2{font-size:1.4rem;font-weight:bold;margin-bottom:.65em}
+@media(max-width:580px){
+.app-layout{padding-inline:1.15rem}
+nav{gap:.85rem;font-size:.93rem}
+#hero{position:relative;display:block;padding-top:2.5rem}
+#hero h1{font-size:clamp(1.36rem,6.3vw,2rem);margin:0 0 2rem}
+.portrait{width:17vw;position:absolute;top:1.55rem;right:0}
+.portrait:before{inset:8px -7px -7px 8px}
+article{font-size:1.0625rem;margin:2em auto}
+footer{font-size:.82rem}
+}
+@media(max-width:370px){nav{gap:.6rem}.brand{font-size:1.06rem}}
+html[data-theme=dark]{--background:#212737;--foreground:#eaedf3;--muted:#343f60}
+#hero h1{font-size:clamp(1.75rem,5.45vw,2.5rem)}
+#hero p,.my-6 h3{text-wrap:balance}
+@media(max-width:580px){#hero h1{font-size:clamp(1.1rem,5.85vw,2rem)}}

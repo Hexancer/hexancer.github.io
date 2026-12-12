@@ -21,4 +21,8 @@ tags: [随笔, 技术]
 
 ## 本地预览
 
-使用 Node.js 24，先运行 `npm ci`，再运行 `npm run dev`。用 `npm run build` 构建至 dist。站点共用模板是 Shell.astro，页面位于 src/pages，样式位于 comic.css。Atom 地址为 /feed.xml。
+使用 Node.js 24，先运行 `npm ci`，再运行 `npm run dev`。用 `npm run build` 构建至 dist。页面位于 src/pages。Atom 地址为 /feed.xml。
+
+## 主题
+
+基于 [AstroPaper](https://github.com/satnaing/astro-paper/tree/217c4e3) 7.2.1 的中文适配版，保留现有 Markdown 路由、搜索、订阅和日期格式。授权见 AstroPaper-LICENSE.txt。当前布局是 Paper.astro，样式是 paper.css。替换 portrait.png 即可更换头像，首页用 Bayer 矩阵进行四色阶抖动。文章加上 `featured: true` 可列为精选。
