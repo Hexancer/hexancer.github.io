@@ -42,7 +42,10 @@ const nearby=occupied.filter(n=>n!==i).map(n=>[x+10+(n%7-i%7)*20,y+10+(Math.floo
 <rect x="17" y="17" width="6" height="6" fill="var(--marker)"/>
 </g></svg>
 </button>
-<div id="chapter-scale" role="navigation" aria-label="章节导航"></div>
+<div id="chapter-scale" role="navigation" aria-label="章节导航" hidden>
+<button type="button" id="chapter-trigger" aria-label="章节目录" aria-controls="chapter-links" aria-expanded="false"></button>
+<div id="chapter-links" hidden></div>
+</div>
 </aside>
 <dialog id="atlas" aria-labelledby="atlas-title">
 <form method="dialog"><button aria-label="关闭地图">✕</button></form>
@@ -110,7 +113,16 @@ if(scale && article){
  const heads=Array.from(article.querySelectorAll<HTMLElement>('h1,h2,h3'));
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let active=-1, destinations:number[]=[], total=0;
- let touch=false, wasOpen=false, frame=0, pointerY=0;
+ const trigger=scale.querySelector<HTMLButtonElement>('#chapter-trigger')!;
+ const list=scale.querySelector<HTMLElement>('#chapter-links')!;
+ // Keep the strip stationary when the full list opens alongside it.
+ const limit=13;
+ let first=0, hovering=false;
+ const ticks=heads.slice(0,limit).map(()=>{
+  const tick=document.createElement('i');
+  trigger.append(tick);
+  return tick;
+ });
  const rows=heads.map((head,n)=>{
   const link=document.createElement('a');
   if(!head.id)head.id='chapter-'+n;
@@ -120,25 +132,20 @@ if(scale && article){
   link.setAttribute('aria-label',label.textContent);
   link.className='chapter-row';
   if(head.tagName==='H3')link.classList.add('sub');
-  const ticks=document.createElement('div');
-  ticks.setAttribute('aria-hidden','true');
-  ticks.append(document.createElement('i'));
-  link.append(label,ticks);
+  link.append(label);
   link.addEventListener('click',e=>{
    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
    e.preventDefault();
-   if(touch && !wasOpen && e.detail){expand();return}
-   if(touch)collapse();
-   scrollTo({top:destinations[n],behavior:reduce.matches?'instant':'smooth'});
+   jump(n);
   });
-  scale.append(link);
+  list.append(link);
   return link;
  });
- function follow(){
-  const el=scale!;
-  if(active<0||el.classList.contains('expanded'))return;
-  const row=rows[active];
-  el.scrollTop=row.offsetTop-(el.clientHeight-row.offsetHeight)/2;
+ function jump(n:number){
+  collapse();
+  heads[n].tabIndex=-1;
+  heads[n].focus({preventScroll:true});
+  scrollTo({top:destinations[n],behavior:reduce.matches?'instant':'smooth'});
  }
  function sync(){
   const y=Math.max(0,scrollY);
@@ -147,67 +154,71 @@ if(scale && article){
    rows[active]?.removeAttribute('aria-current');
    active=next;
    rows[active].setAttribute('aria-current','location');
+   first=Math.max(0,Math.min(active-Math.floor(limit/2),rows.length-ticks.length));
+   ticks.forEach((tick,i)=>{
+    tick.classList.toggle('sub',rows[first+i].classList.contains('sub'));
+    tick.classList.toggle('current',first+i===active);
+   });
   }
-  const a=destinations[active],b=destinations[active+1]??total;
-  const fraction=total<=0?1:Math.min(1,Math.max(0,(y-a)/Math.max(1,b-a)));
-  // The focus crosses the gap between two ticks at the chapter boundary.
-  const focus=active+fraction-.5;
-  const locked=scale!.classList.contains('expanded');
-  rows.forEach((row,n)=>{
-   const proximity=Math.exp(-.78*(n-focus)**2).toFixed(3);
-   if(row.style.getPropertyValue('--near')!==proximity)row.style.setProperty('--near',proximity);
-   if(!locked && row.style.getPropertyValue('--spacing')!==proximity)row.style.setProperty('--spacing',proximity);
+  const start=destinations[active],end=destinations[active+1]??total;
+  const fraction=Math.max(0,Math.min(1,(y-start)/Math.max(1,end-start)));
+  const focus=Math.max(0,Math.min(rows.length-1,active+fraction-.5));
+  ticks.forEach((tick,i)=>{
+   const strength=Math.exp(-.42*(first+i-focus)**2).toFixed(3);
+   if(tick.style.getPropertyValue('--near')!==strength)tick.style.setProperty('--near',strength);
   });
-  follow();
  }
  function measure(){
   const end=scrollY+(article!.querySelector('.turn')??article!).getBoundingClientRect().top;
   total=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,end-innerHeight+24));
-  const start=scrollY+heads[0].getBoundingClientRect().top;
-  // Place headings distinctly even if the last sections are shorter than the viewport.
-  destinations=heads.map(h=>(scrollY+h.getBoundingClientRect().top-start)/Math.max(1,end-start)*total);
-  sync();follow();
+  // Keep headings near the upper third, reserving separate stops at the end.
+  const offset=Math.max(100,innerHeight*.28);
+  const gap=Math.min(54,total/heads.length);
+  destinations=heads.map((h,n)=>n?Math.max(0,scrollY+h.getBoundingClientRect().top-offset):0);
+  let ceiling=total;
+  for(let n=heads.length-1;n>0;n--){
+   destinations[n]=Math.min(ceiling,destinations[n]);
+   ceiling=Math.max(0,destinations[n]-gap);
+  }
+  sync();
  }
- function expand(){scale!.classList.add('expanded')}
+ function expand(){
+  if(!list.hidden)return;
+  list.hidden=false;
+  trigger.setAttribute('aria-expanded','true');
+  const row=rows[active];
+  list.scrollTop=row.offsetTop-(list.clientHeight-row.offsetHeight)/2;
+ }
  function collapse(){
-  scale!.classList.remove('expanded');
-  cancelAnimationFrame(frame);frame=0;sync();
+  list.hidden=true;
+  trigger.setAttribute('aria-expanded','false');
  }
- function wave(){
-  frame=0;
-  const el=scale!;
-  const top=el.getBoundingClientRect().top-el.scrollTop;
-  const offsets=rows.map(row=>top+row.offsetTop+row.offsetHeight/2-pointerY);
-  offsets.forEach((d,n)=>{
-   const extra=(12*Math.exp(-d*d/390)).toFixed(1)+'px';
-   if(rows[n].style.getPropertyValue('--extra')!==extra)rows[n].style.setProperty('--extra',extra);
-  });
- }
- function requestWave(){
-  if(!frame&&!reduce.matches&&scale!.classList.contains('expanded'))frame=requestAnimationFrame(wave);
- }
- scale.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')expand()});
- scale.addEventListener('pointerdown',e=>{
-  touch=e.pointerType==='touch';wasOpen=scale.classList.contains('expanded');
+ scale.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='mouse'){hovering=true;expand()}
  });
- scale.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='mouse')return;
-  expand();pointerY=e.clientY;requestWave();
+ scale.addEventListener('pointerleave',e=>{
+  hovering=false;
+  if(e.pointerType==='mouse'&&!list.contains(document.activeElement))collapse();
  });
- scale.addEventListener('scroll',requestWave,{passive:true});
- scale.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')collapse()});
- scale.addEventListener('focusin',()=>{if(!touch)expand()});
+ trigger.addEventListener('click',e=>{
+  const i=ticks.indexOf(e.target as HTMLElement);
+  if(hovering&&i>=0&&e.detail){jump(first+i);return}
+  if(!list.hidden&&!hovering&&e.detail){collapse();return}
+  expand();
+  if(!e.detail)rows[active].focus();
+ });
  scale.addEventListener('focusout',e=>{if(!scale.contains(e.relatedTarget as Node))collapse()});
  document.addEventListener('pointerdown',e=>{if(!scale.contains(e.target as Node))collapse()});
  scale.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){(e.target as HTMLElement).blur();collapse();return}
-  const n=rows.indexOf(e.target as HTMLAnchorElement);
+  if(e.key==='Escape'){collapse();trigger.focus();return}
+  const n=e.target===trigger?active:rows.indexOf(e.target as HTMLAnchorElement);
   const target=({ArrowUp:n-1,ArrowDown:n+1,Home:0,End:rows.length-1} as Record<string,number>)[e.key];
   if(target===undefined)return;
   e.preventDefault();expand();
   rows[Math.min(rows.length-1,Math.max(0,target))].focus();
  });
- if(rows.length){
+ if(rows.length>1){
+  scale.hidden=false;
   const obs=new ResizeObserver(measure);
   obs.observe(article);
   addEventListener('resize',measure);
