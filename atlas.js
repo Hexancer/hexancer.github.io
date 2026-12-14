@@ -117,17 +117,53 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();if(field)field.focus();else location.assign('/archive/#find')
  }
 });
-$('#up').onclick=e=>{e.preventDefault();scrollTo(0,0);$('#main-content').focus({preventScroll:true})};
 const visorPanel=$('.visor');
 const activeTrack=$('.edge.flip .track'),thumb=activeTrack.querySelector('i');
 let railDrag=null;
+// Measure a single upward gesture, ignoring bounce, pauses and tiny reversals.
+let lastY=scrollY,turnY=lastY,upSince=0,lastMove=0;
+function resetReturn(y){
+ lastY=turnY=y;
+ upSince=0;
+ visorPanel.classList.remove('can-return');
+}
+function syncReturn(y){
+ const now=performance.now(),delta=y-lastY;
+ lastY=y;
+ if(y<=80||railDrag!==null||overview.open){resetReturn(y);return}
+ if(!delta)return;
+ if(visorPanel.classList.contains('can-return')){
+  turnY=Math.min(turnY,y);
+  if(y-turnY>=18)resetReturn(y);
+  return
+ }
+ if(delta>0||now-lastMove>240){
+  upSince=0;
+  turnY=Math.max(y,y-delta);
+ }
+ lastMove=now;
+ if(delta>=0)return;
+ if(!upSince)upSince=now;
+ if(now-upSince>=110&&turnY-y>=56){
+  visorPanel.classList.add('can-return');
+  turnY=y;
+ }
+}
+$('#up').onclick=e=>{
+ e.preventDefault();
+ resetReturn(0);
+ scrollTo(0,0);
+ $('#main-content').focus({preventScroll:true})
+};
 function syncTrack(){
  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+ const y=Math.max(0,Math.min(max,scrollY));
+ syncReturn(y);
  const len=activeTrack.clientHeight;
  thumb.hidden=max<=1||len<60;
  const size=Math.max(18,Math.min(44,len*.1));
  thumb.style.height=size+'px';
- thumb.style.transform='translateY('+Math.round(Math.max(0,len-size)*Math.max(0,Math.min(1,scrollY/(max||1))))+'px)';
+ thumb.style.transform='translateY('+Math.round(Math.max(0,len-size)*y/(max||1))+'px)';
  visorPanel.classList.toggle('at-end',hasArticle&&max-scrollY<60)
 }
 function updateDrag(ev){
@@ -197,6 +233,7 @@ if(scale && article){
   heads[n].tabIndex=-1;
   heads[n].focus({preventScroll:true});
   scrollTo({top:destinations[n],behavior:'instant'});
+  resetReturn(scrollY);
  }
  function sync(){
   const y=Math.max(0,scrollY);
@@ -551,8 +588,11 @@ function changeLevel(k){
 }
 const scene=$('#scene'),loc=openMap,scope=document.createElement('span');
 scope.id='scope';scope.setAttribute('aria-hidden','true');
+const readerCorner=$('.visor .corner'),mapCorner=$('#overview .corner');
+const homeLink=readerCorner.querySelector('a.data');
 const mapSlot=document.createComment('map');openMap.before(mapSlot);
 function dockMap(expanded){
+ (expanded?mapCorner:readerCorner).prepend(homeLink);
  if(expanded){
   const r=openMap.getBoundingClientRect();
   openMap.style.setProperty('--from-top',r.top+'px');

@@ -43,13 +43,10 @@ html:has(#overview[open]){overflow:hidden}
 [data-theme=dark] #overview{--ink:#eef1f5;--hint:#a7b9c6;--sky:#101b29;--shine:#273849;--glaze:#ffffff10;--key:#ffae78}
 .shelf{min-height:100%;padding:clamp(24px,5vh,64px) 5vw 28px;background:radial-gradient(ellipse at 20% 0%,var(--shine),transparent 65%),var(--sky)}
 .shelf-tools,#sheets{width:100%;max-width:min(1140px,max(920px,142vh));margin-inline:auto}
-.shelf-tools,.shelf-title,.note-find{display:flex;align-items:center}
+.shelf-tools,.note-find{display:flex;align-items:center}
 .shelf-tools{gap:18px;margin-bottom:clamp(22px,4vh,52px)}
-.shelf-title{gap:10px;margin-right:auto;white-space:nowrap}
-.shelf-title svg{color:var(--key)}
-.shelf-title h2{font-size:21px;margin:0;letter-spacing:.015em}
-.shelf-title small{font:500 14px ui-monospace,Menlo,monospace;color:var(--hint)}
-.note-find{background:var(--glaze);border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:22px;height:36px;gap:8px;padding:0 14px;width:218px;color:var(--hint)}
+.note-find #total{font:500 12px ui-monospace,Menlo,monospace}
+.note-find{margin-left:auto;background:var(--glaze);border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:22px;height:36px;gap:8px;padding:0 14px;width:218px;color:var(--hint)}
 .note-find:focus-within{outline:2px solid var(--key)}
 .note-find input{flex:1;min-width:0;background:none;border:none;outline:none;margin:0;padding:0;font:inherit;color:var(--ink)}
 .note-find input::placeholder{color:var(--hint)}
@@ -88,7 +85,6 @@ html:has(#overview[open]){overflow:hidden}
 @media(max-width:600px){
  .shelf{padding:22px 5vw 18px}
  .shelf-tools{flex-wrap:wrap;gap:10px 14px;margin-bottom:22px}
- .shelf-title h2{font-size:18px}
  .note-find{order:3;width:100%}
  #sheets{gap:20px 4vw}
  .caption{gap:4px;margin-top:10px;padding:0;align-items:baseline}
@@ -118,12 +114,7 @@ html:has(#overview[open]){overflow:hidden}
 .note-grid i.here::after{display:block;content:"";width:28%;height:28%;background:var(--background)}
 #open-map:is(:focus-visible,:hover){filter:none}
 #open-map:is(:focus-visible,:hover) i:not(.here),.note-grid i.over:not(.here){background:color-mix(in srgb,currentColor 32%,transparent);border-color:currentColor}
-.shelf-title .note-grid{--map-cell:9px;gap:2px;color:var(--key)}
-.shelf-title .note-grid i.here::after{width:3px;height:3px}
-.shelf-title .note-grid i.over.here{box-shadow:inset 0 0 0 1px var(--sky)}
-.shelf-title .note-grid i.filtered{opacity:.22}
 .sheet{grid-column:var(--col);grid-row:var(--row);align-self:start}
-@media(max-width:970px){.shelf-title .note-grid{--map-cell:8px}}
 #sheets[hidden]{display:none}
 .sheet[inert]{pointer-events:none}
 .sheet[inert] .page-shot{background:transparent;box-shadow:none;outline:none;border:1px dashed color-mix(in srgb,var(--hint) 20%,transparent)}
@@ -131,7 +122,6 @@ html:has(#overview[open]){overflow:hidden}
 #overview{overflow:hidden}
 .shelf{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden;--side:clamp(18px,4vw,88px)}
 .shelf-tools{padding:16px var(--side);max-width:none;gap:24px;margin:0;flex:none;z-index:1}
-#overview .shelf-title h2{font-size:19px}
 .locator{position:relative;touch-action:none;cursor:crosshair;flex:none}
 .locator .note-grid{--map-cell:17px;color:var(--key)}
 .locator .filtered{opacity:.18}
@@ -154,7 +144,7 @@ html:has(#overview[open]){overflow:hidden}
 .lens-tools i{height:17px;width:1px;background:var(--hint);opacity:.3;margin:0 6px}
 .lens-tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #factor{width:54px;text-align:center;font:600 13px/1.3 ui-monospace,monospace}
-@media(max-width:970px){.locator .note-grid{--map-cell:13px}.shelf-tools{gap:16px}.shelf-title{gap:7px}}
+@media(max-width:970px){.locator .note-grid{--map-cell:13px}.shelf-tools{gap:16px}}
 @media(max-width:740px){
  .desk-bottom{display:flex;flex-direction:column;padding-block:10px max(6px,env(safe-area-inset-bottom));gap:6px}
  .hint{display:none}.sample{font-size:10px}
@@ -167,13 +157,12 @@ html:has(#overview[open]){overflow:hidden}
  .shelf-tools{padding-block:10px;gap:8px 16px}
  .note-find{height:33px}
  .locator .note-grid{--map-cell:11px}
- #overview .shelf-title h2{font-size:17px}
  .lens-tools button{width:40px;height:38px}
 }
 @media(max-height:540px){
  .shelf-tools,.desk-bottom{padding-block:5px}.sample,.hint{display:none}
  .desk-bottom{display:flex;justify-content:center}
- .note-find{width:32%;order:0}
+ .note-find{width:min(100%,218px)}
  .lens-tools button{height:30px}
 }
 :root{--columns:4;--map-cell:14px}
@@ -269,8 +258,8 @@ html:has(#overview[open]){overflow:hidden}
 /* Fixed frame and control rails */
 .visor{--edge:4px;--cap:82px;--group-size:40px;--pad:28px}
 .visor .hud-top{height:78px;z-index:1}
-.visor .data{position:static;text-align:left;text-decoration:none;color:var(--accent);gap:4px;line-height:1.2}
-.visor .data span{font:750 15px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--accent)}
+.corner .data{position:static;text-align:left;text-decoration:none;color:var(--accent);gap:4px;line-height:1.2}
+.corner .data span{font:750 15px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--accent)}
 
 .visor .zone:not([href]){pointer-events:none}
 .visor #open-map{z-index:2;right:var(--pad);top:36px}
@@ -289,7 +278,19 @@ html:has(#overview[open]){overflow:hidden}
 .visor .steps::before{content:"";width:25px;height:var(--edge);background:var(--frame);position:absolute;bottom:-5px}
 .visor .steps::before{right:calc(100% + 6px);transform-origin:right bottom;transform:rotate(38deg)}
 body:not([data-page=note]) .steps button{display:none}
-.visor .steps #up{order:0}
+.visor .steps #up{visibility:hidden;opacity:0;pointer-events:none}
+.visor.can-return .steps #up{visibility:visible;opacity:1;pointer-events:auto}
+@media(min-width:881px) and (min-height:601px){
+ .visor .steps #up::after{
+  content:"";position:absolute;bottom:-6px;height:var(--edge);
+  width:18px;background:currentColor;opacity:.65;pointer-events:none
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ .visor .steps #up{transition:opacity .14s ease,visibility .14s}
+ .visor .steps #up svg{transform:translateY(3px);transition:transform .16s ease-out}
+ .visor.can-return .steps #up svg{transform:none}
+}
 body:has(.visor){padding-top:86px;padding-bottom:90px}
 html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
 #main-content:focus{outline:none}
@@ -333,7 +334,6 @@ html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
 #overview .shelf-tools{padding-top:36px;padding-bottom:12px}
 #overview .desk-bottom{padding-bottom:max(15px,env(safe-area-inset-bottom))}
 #overview #scene{margin-inline:3px}
-#overview .shelf-title h2{font-size:18px}
 #overview .mast svg{display:none}
 #overview .mast:after{content:"HEXANCER";color:var(--accent);letter-spacing:.09em;font-size:2cqw}
 
@@ -359,7 +359,7 @@ html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
 }
 @media(max-width:600px),(max-height:540px){
  .visor{--edge:2px;--pad:13px;--cap:35px;--group-size:clamp(38px,11vw,43px)}
- .visor .data span{font-size:12px}
+ .corner .data span{font-size:12px}
  .visor .hud-top{height:79px}
  .visor #open-map{top:21px}
  .visor .edge svg:last-child{height:21px;width:14px}
@@ -439,8 +439,8 @@ html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
  #overview #open-map{min-width:44px;min-height:44px}
 }
 @media(max-width:600px){
- #overview .shelf-tools{padding-right:var(--side);padding-top:26px}
- #overview .shelf-title{height:37px}
+ #overview .shelf-tools{padding-right:var(--side);padding-top:72px}
+ #overview .note-find{width:100%}
 }
 .visor .hud-base{background:linear-gradient(transparent,var(--background) 93%)}
 .visor .steps button{visibility:hidden}
@@ -453,27 +453,27 @@ html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
 @media(max-width:600px),(max-height:540px){
  .visor .hud-top{height:80px}
 }
-@media(max-width:360px){.visor .data span{font-size:10px}}
+@media(max-width:360px){.corner .data span{font-size:10px}}
 #overview #open-map .note-grid{position:relative}
 
 
 /* Direct links in the HUD; contact links live with the bio. */
-.visor .corner{position:absolute;z-index:3;left:var(--pad);top:33px;pointer-events:auto;display:flex;align-items:center;gap:16px}
-.visor .corner .data{align-content:center;min-height:44px;white-space:nowrap}
+.corner{position:absolute;z-index:3;left:var(--pad,var(--from-right));top:33px;pointer-events:auto;display:flex;align-items:center;gap:16px}
+.corner .data{align-content:center;min-height:44px;white-space:nowrap}
 .visor .hud-nav,#hero #social-tools{display:flex;align-items:center}
 .visor .hud-nav{--group-size:37px}
 .visor .hud-nav svg{width:18px;height:18px}
 .visor .hud-nav [aria-current]{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 #hero #social-tools{--group-size:38px;justify-content:start;gap:2px;margin:12px 0 0 -9px}
 #hero #social-tools a[hidden]{display:none}
-@media(max-width:1100px){.visor .corner{top:26px}}
+@media(max-width:1100px){.corner{top:26px}}
 @media(max-width:880px),(max-height:600px){
- .visor .corner{top:27px;gap:10px}
+ .corner{top:27px;gap:10px}
  .visor .hud-nav{--group-size:40px}
 }
 @media(max-width:600px),(max-height:540px){
- .visor .corner{top:21px;gap:clamp(4px,2vw,10px)}
- .visor .data{gap:2px}
+ .corner{top:21px;gap:clamp(4px,2vw,10px)}
+ .corner .data{gap:2px}
  .visor .hud-nav{--group-size:clamp(32px,10vw,40px)}
  .visor .hud-nav svg{width:17px;height:17px}
  .visor .steps{top:26px}
@@ -484,7 +484,7 @@ html:has(.visor){scroll-padding-top:100px;scroll-padding-bottom:86px}
  .visor.at-end #next{right:16px}
 }
 @media(max-width:350px){
- .visor .corner{gap:2px}
+ .corner{gap:2px}
  .visor .hud-nav{--group-size:30px}
  .visor .steps{right:calc(var(--pad) + 44px)}
 
